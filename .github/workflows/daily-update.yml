@@ -22,8 +22,11 @@ jobs:
   update-and-build:
     runs-on: ubuntu-latest
     steps:
-      - name: Tải mã nguồn
+      - name: Tải mã nguồn mới nhất trên nhánh main
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - name: Cài đặt Python 3.11
         uses: actions/setup-python@v5
@@ -43,7 +46,8 @@ jobs:
           git add data/ public/data/
           if ! git diff --staged --quiet; then
             TZ=Asia/Ho_Chi_Minh git commit -m "chore: cập nhật xếp hạng $(date +'%d/%m/%Y 12:00')"
-            git push
+            git pull --rebase -X theirs origin main
+            git push origin HEAD:main
           else
             echo "Không có thay đổi điểm mới."
           fi

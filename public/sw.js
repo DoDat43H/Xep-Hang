@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nln-rank-v3';
+const CACHE_NAME = 'nln-rank-v4';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,15 @@ const STATIC_ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
 ];
+
+const APP_REL_PATHS = new Set([
+  '',
+  'index.html',
+  'styles.css',
+  'app.js',
+  'manifest.json',
+  'sw.js',
+]);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -24,11 +33,23 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  const basePath = new URL('./', self.registration.scope).pathname;
+  if (!url.pathname.startsWith(basePath)) return;
+  const relPath = url.pathname.slice(basePath.length);
+
+  // Never intercept sibling GitHub Pages repos (e.g. /lich-hoc-k43/) when hosted at root <user>.github.io
+  const isOwnAsset =
+    APP_REL_PATHS.has(relPath) ||
+    relPath.startsWith('icons/') ||
+    relPath.startsWith('data/');
+  if (!isOwnAsset) return;
 
   // Network-first for live JSON data so every 12:00 PM update shows immediately, fallback to cache offline
-  if (url.pathname.includes('/data/latest.json') || url.pathname.endsWith('/api/data')) {
+  if (relPath.startsWith('data/')) {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
@@ -40,10 +61,6 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => caches.match(event.request))
     );
-    return;
-  }
-
-  if (url.pathname.includes('/api/')) {
     return;
   }
 
