@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bảng Xếp Hạng Lớp 10 & Lớp 43 — NLN Bình Dương</title>
+  <meta name="description" content="Web & App xếp hạng điểm học tập tự động cập nhật 12:00 trưa mỗi ngày (GMT+7) cho Lớp 10 (10A10–10A14) và Lớp 43 (K43) — Trường Trung cấp Nông Lâm Nghiệp Bình Dương." />
+  <meta name="theme-color" content="#0E6B50" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="XH 10 & 43" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icons/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="brand" href="#overview" onclick="switchView('overview'); return false;">
+        <img class="brand-icon" src="./icons/icon-192.png" alt="Logo" />
+        <div class="brand-text">
+          <div class="brand-title">Xếp Hạng Lớp 10 &amp; 43</div>
+          <div class="brand-sub">TC Nông Lâm Nghiệp Bình Dương • K43</div>
+        </div>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Điều hướng chính">
+        <button class="nav-btn active" data-view="overview" onclick="switchView('overview')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Tổng quan
+        </button>
+        <button class="nav-btn" data-view="class10" onclick="switchView('class10')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Lớp 10
+        </button>
+        <button class="nav-btn" data-view="class43" onclick="switchView('class43')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          Lớp 43
+        </button>
+        <button class="nav-btn" data-view="students" onclick="switchView('students')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          Cá nhân
+        </button>
+        <button class="nav-btn" data-view="subjects" onclick="switchView('subjects')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Môn học
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn btn-soft btn-sm" id="installAppBtn" onclick="openInstallModal()" title="Cài đặt ứng dụng về điện thoại hoặc máy tính">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="hide-sm">Cài App</span>
+        </button>
+        <button class="icon-btn" onclick="openScheduleModal()" title="Lịch cập nhật 12h trưa & Lịch sử">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </button>
+        <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Progress banner during refresh -->
+    <div id="progressBanner" class="progress-banner" role="status" aria-live="polite">
+      <svg class="spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+      <div style="flex:1; min-width:0;">
+        <div id="progressText" style="font-weight:700; font-size:13px;">Đang đồng bộ điểm từ cổng đào tạo...</div>
+        <div class="progress-bar-wrap"><div id="progressFill" class="progress-bar-fill" style="width:0%"></div></div>
+      </div>
+      <div id="progressPct" class="tabular" style="font-weight:800; color:var(--primary); font-size:13px;">0%</div>
+    </div>
+
+    <!-- Hero status strip -->
+    <section class="hero-strip">
+      <div class="hero-info">
+        <h1>Bảng Xếp Hạng Học Tập — Lớp 10 &amp; Lớp 43</h1>
+        <div class="hero-meta">
+          <span id="metaUpdated">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+            Đang tải dữ liệu...
+          </span>
+          <span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Tự động cập nhật <b>12:00 trưa mỗi ngày (GMT+7)</b>
+          </span>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="countdown-box">
+          <div class="countdown-label">Lần cập nhật kế tiếp</div>
+          <div class="countdown-time" id="countdownTimer">--:--:--</div>
+        </div>
+        <div class="hero-actions">
+          <button class="hero-btn" id="refreshBtn" onclick="triggerRefresh()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Cập nhật ngay
+          </button>
+          <button class="hero-btn hero-btn-ghost" type="button" onclick="downloadCSV()" title="Tải bảng xếp hạng CSV (mở bằng Excel)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            CSV
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: OVERVIEW -->
+    <section id="view-overview" class="view-panel active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Bục vinh danh Top 3 toàn danh sách</h2>
+            <p class="card-sub">Theo công thức đang chọn • Nhấn vào từng thẻ để xem bảng điểm chi tiết</p>
+          </div>
+          <div class="segmented" data-formula-group="global">
+            <button class="seg-btn active" data-formula="combined" onclick="setFormula('combined')">TB Tổng hợp</button>
+            <button class="seg-btn" data-formula="tbkt" onclick="setFormula('tbkt')">TBKT</button>
+            <button class="seg-btn" data-formula="tkm" onclick="setFormula('tkm')">TKM</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="podium-grid" id="podiumGrid"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Xếp hạng Lớp 10 (5 lớp)</h2>
+              <p class="card-sub">10A10 – 10A14 • Nhấn để xem từng học sinh</p>
+            </div>
+            <button class="btn btn-sm" onclick="switchView('class10')">Xem chi tiết →</button>
+          </div>
+          <div class="card-body">
+            <div class="class-bar-list" id="overviewClass10Bars"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Xếp hạng Lớp 43 (9 lớp K43)</h2>
+              <p class="card-sub">43A – 43M • Nhấn để xem từng học sinh</p>
+            </div>
+            <button class="btn btn-sm" onclick="switchView('class43')">Xem chi tiết →</button>
+          </div>
+          <div class="card-body">
+            <div class="class-bar-list" id="overviewClass43Bars"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Top 10 học sinh xuất sắc</h2>
+              <p class="card-sub">Sắp xếp theo trọng số hệ số môn học (HSMH)</p>
+            </div>
+            <button class="btn btn-sm" onclick="switchView('students')">Xem tất cả 231 →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="center" style="width:62px;">Hạng</th>
+                  <th>Học sinh</th>
+                  <th>Lớp 10</th>
+                  <th>Lớp 43</th>
+                  <th class="num">Điểm</th>
+                  <th class="center hide-sm">Xếp loại</th>
+                </tr>
+              </thead>
+              <tbody id="overviewTop10Body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Phân bố xếp loại</h2>
+              <p class="card-sub">Nhấn vào mức xếp loại để lọc danh sách</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="donut-wrap" id="tierDonutWrap"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: CLASS 10 -->
+    <section id="view-class10" class="view-panel">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">So sánh 5 Lớp 10 (10A10 – 10A14)</h2>
+            <p class="card-sub">Chọn một lớp bên dưới để xem bảng xếp hạng nội bộ của lớp đó</p>
+          </div>
+          <div class="segmented" data-formula-group="global">
+            <button class="seg-btn active" data-formula="combined" onclick="setFormula('combined')">TB Tổng hợp</button>
+            <button class="seg-btn" data-formula="tbkt" onclick="setFormula('tbkt')">TBKT</button>
+            <button class="seg-btn" data-formula="tkm" onclick="setFormula('tkm')">TKM</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding-bottom:6px;">
+          <div class="class-cards-grid" id="class10Cards"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="class10TableTitle">Bảng xếp hạng học sinh theo Lớp 10</h2>
+            <p class="card-sub">Hạng trong lớp và hạng toàn khối 10</p>
+          </div>
+          <button class="btn btn-sm" id="clearClass10Btn" style="display:none;" onclick="selectClass10('')">Xem tất cả 5 lớp</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="center" style="width:72px;">Hạng lớp</th>
+                <th class="center hide-sm" style="width:68px;">Toàn K.</th>
+                <th>Học sinh</th>
+                <th>Lớp 10</th>
+                <th>Lớp 43</th>
+                <th class="num">TB TH</th>
+                <th class="num hide-sm">TBKT</th>
+                <th class="num hide-sm">TKM</th>
+                <th class="center">Xếp loại</th>
+              </tr>
+            </thead>
+            <tbody id="class10TableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CLASS 43 -->
+    <section id="view-class43" class="view-panel">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">So sánh 9 Lớp 43 (Khóa K43)</h2>
+            <p class="card-sub">Nhóm học sinh từ danh sách Excel (10A10–10A14) theo lớp nghề K43 trên cổng đào tạo</p>
+          </div>
+          <div class="segmented" data-formula-group="global">
+            <button class="seg-btn active" data-formula="combined" onclick="setFormula('combined')">TB Tổng hợp</button>
+            <button class="seg-btn" data-formula="tbkt" onclick="setFormula('tbkt')">TBKT</button>
+            <button class="seg-btn" data-formula="tkm" onclick="setFormula('tkm')">TKM</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding-bottom:6px;">
+          <div class="class-cards-grid" id="class43Cards"></div>
+          <div class="note-box warn" id="otherCohortNote" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="class43TableTitle">Bảng xếp hạng học sinh theo Lớp 43</h2>
+            <p class="card-sub">Nhấn vào học sinh để mở bảng điểm từng môn</p>
+          </div>
+          <button class="btn btn-sm" id="clearClass43Btn" style="display:none;" onclick="selectClass43('')">Xem tất cả 9 lớp 43</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="center" style="width:72px;">Hạng 43</th>
+                <th class="center hide-sm" style="width:68px;">Toàn K.</th>
+                <th>Học sinh</th>
+                <th>Lớp 43</th>
+                <th>Lớp 10</th>
+                <th class="num">TB TH</th>
+                <th class="num hide-sm">TBKT</th>
+                <th class="num hide-sm">TKM</th>
+                <th class="center">Xếp loại</th>
+              </tr>
+            </thead>
+            <tbody id="class43TableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: STUDENTS -->
+    <section id="view-students" class="view-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Bảng xếp hạng cá nhân</h2>
+            <p class="card-sub" id="studentCountLabel">Đang tải...</p>
+          </div>
+          <div class="segmented" data-formula-group="global">
+            <button class="seg-btn active" data-formula="combined" onclick="setFormula('combined')">TB Tổng hợp</button>
+            <button class="seg-btn" data-formula="tbkt" onclick="setFormula('tbkt')">TBKT</button>
+            <button class="seg-btn" data-formula="tkm" onclick="setFormula('tkm')">TKM</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="searchInput" class="search-input" type="search" placeholder="Tìm theo họ tên, mã SV (vd: CQ26H112), lớp, ngành..." oninput="renderStudentsTable()" />
+          </div>
+          <select id="filterClass10" class="select-input" onchange="renderStudentsTable()">
+            <option value="">Tất cả Lớp 10</option>
+          </select>
+          <select id="filterClass43" class="select-input" onchange="renderStudentsTable()">
+            <option value="">Tất cả Lớp 43</option>
+          </select>
+          <select id="filterTier" class="select-input" onchange="renderStudentsTable()">
+            <option value="">Tất cả xếp loại</option>
+            <option value="Xuất sắc">Xuất sắc (≥ 9.0)</option>
+            <option value="Giỏi">Giỏi (8.0–8.99)</option>
+            <option value="Khá">Khá (7.0–7.99)</option>
+            <option value="Trung bình">Trung bình (5.0–6.99)</option>
+            <option value="Yếu">Yếu (&lt; 5.0)</option>
+          </select>
+          <button class="btn btn-sm" onclick="resetStudentFilters()">Xóa lọc</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="center" style="width:74px;">Hạng</th>
+                <th>Học sinh</th>
+                <th>Lớp 10</th>
+                <th>Lớp 43 / Ngành</th>
+                <th class="num">TB TH</th>
+                <th class="num hide-sm">TBKT</th>
+                <th class="num hide-sm">TKM</th>
+                <th class="center hide-sm">Có TKM</th>
+                <th class="center">Xếp loại</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: SUBJECTS -->
+    <section id="view-subjects" class="view-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Thống kê điểm theo từng môn học</h2>
+            <p class="card-sub">Dựa trên điểm thực tế từ cổng đào tạo năm học 2026–2027</p>
+          </div>
+          <div class="search-box" style="max-width:260px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="subjectSearch" class="search-input" type="search" placeholder="Tìm môn học..." oninput="renderSubjects()" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tên môn học</th>
+                <th class="center">HSMH</th>
+                <th class="center">Số HS</th>
+                <th class="center hide-sm">Có điểm</th>
+                <th class="center hide-sm">Đã thi TKM</th>
+                <th class="num">TB Chung</th>
+                <th class="num hide-sm">TBKT</th>
+                <th class="num hide-sm">Cao nhất</th>
+                <th class="num">Tỉ lệ ≥ 5.0</th>
+              </tr>
+            </thead>
+            <tbody id="subjectsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="note-box" style="margin-top:18px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.1" style="flex-shrink:0;margin-top:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <div>
+        <b>Cách tính điểm:</b>
+        <b>TB Tổng hợp</b> là trung bình có trọng số theo <b>HSMH</b> (hệ số môn học), ưu tiên điểm tổng kết <b>TKM</b> cao nhất của từng môn; với môn chưa thi lấy <b>TBKT</b>.
+        Bạn có thể chuyển sang chế độ <b>TBKT</b> hoặc <b>TKM</b> bất kỳ lúc nào. Để bảo vệ quyền riêng tư, ứng dụng <b>không lưu và không hiển thị</b> ngày sinh hay nơi sinh.
+      </div>
+    </div>
+
+    <footer class="footer">
+      Nguồn dữ liệu chính thức: <a href="https://nln.phanmemdaotao.edu.vn/Pages/Sims/SubjectMarkOfStudent.aspx?tid=8" target="_blank" rel="noopener">Cổng tra cứu điểm TC Nông Lâm Nghiệp Bình Dương</a> • Tự động đồng bộ mỗi <b>12:00 trưa (GMT+7)</b>
+    </footer>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Điều hướng di động">
+    <button class="m-nav-btn active" data-view="overview" onclick="switchView('overview')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      Tổng quan
+    </button>
+    <button class="m-nav-btn" data-view="class10" onclick="switchView('class10')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Lớp 10
+    </button>
+    <button class="m-nav-btn" data-view="class43" onclick="switchView('class43')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      Lớp 43
+    </button>
+    <button class="m-nav-btn" data-view="students" onclick="switchView('students')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      Cá nhân
+    </button>
+    <button class="m-nav-btn" data-view="subjects" onclick="switchView('subjects')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      Môn học
+    </button>
+  </nav>
+
+  <!-- Student Detail Modal -->
+  <div id="studentModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('studentModal')">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalStudentName">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalStudentName" style="margin:0; font-size:18px; font-weight:800;">Học sinh</h2>
+          <div id="modalStudentMeta" style="margin-top:5px; display:flex; flex-wrap:wrap; gap:6px;"></div>
+        </div>
+        <button class="icon-btn" onclick="closeModal('studentModal')" aria-label="Đóng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalStudentBody"></div>
+    </div>
+  </div>
+
+  <!-- Schedule & History Modal -->
+  <div id="scheduleModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('scheduleModal')">
+    <div class="modal modal-sm" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <h2 style="margin:0; font-size:17px; font-weight:800;">Lịch cập nhật tự động 12:00 trưa</h2>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Múi giờ Việt Nam (Asia/Ho_Chi_Minh, GMT+7)</div>
+        </div>
+        <button class="icon-btn" onclick="closeModal('scheduleModal')" aria-label="Đóng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="scheduleModalBody"></div>
+    </div>
+  </div>
+
+  <!-- PWA Install Modal -->
+  <div id="installModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('installModal')">
+    <div class="modal modal-sm" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <h2 style="margin:0; font-size:17px; font-weight:800;">Cài đặt App Xếp Hạng (PWA)</h2>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Mở như ứng dụng gốc trên điện thoại &amp; máy tính</div>
+        </div>
+        <button class="icon-btn" onclick="closeModal('installModal')" aria-label="Đóng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="nativeInstallWrap" style="display:none; margin-bottom:14px;">
+          <button class="btn btn-primary" style="width:100%; padding:11px;" onclick="runNativeInstall()">Cài đặt ngay lên thiết bị</button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px; font-size:13px;">
+          <div style="padding:12px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px;">
+            <div style="font-weight:700; margin-bottom:4px;">Trên Android (Chrome / Edge)</div>
+            <div>1. Mở trang web bằng Chrome.<br/>2. Nhấn biểu tượng <b>⋮</b> (góc trên phải) → <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</div>
+          </div>
+          <div style="padding:12px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px;">
+            <div style="font-weight:700; margin-bottom:4px;">Trên iPhone / iPad (Safari)</div>
+            <div>1. Mở trang web bằng Safari.<br/>2. Nhấn nút <b>Chia sẻ</b> (mũi tên hướng lên) → <b>Thêm vào MH chính</b> → <b>Thêm</b>.</div>
+          </div>
+          <div style="padding:12px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px;">
+            <div style="font-weight:700; margin-bottom:4px;">Trên Máy tính (Chrome / Edge)</div>
+            <div>Nhấn biểu tượng <b>Cài đặt</b> (màn hình có mũi tên tải xuống) trên thanh địa chỉ trình duyệt.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

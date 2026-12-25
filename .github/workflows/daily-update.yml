@@ -1,0 +1,68 @@
+name: Cập nhật 12h trưa VN & Xuất bản GitHub Pages
+
+on:
+  schedule:
+    # 05:00 UTC = 12:00 trưa giờ Việt Nam (GMT+7) mỗi ngày
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tải mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Python 3.11
+        uses: actions/setup-python@v5
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        with:
+          python-version: '3.11'
+
+      - name: Đồng bộ điểm từ cổng đào tạo (khi đến 12h trưa VN hoặc chạy tay)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python3 scraper.py
+
+      - name: Lưu dữ liệu điểm mới vào repository
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ public/data/
+          if ! git diff --staged --quiet; then
+            TZ=Asia/Ho_Chi_Minh git commit -m "chore: cập nhật xếp hạng $(date +'%d/%m/%Y 12:00')"
+            git push
+          else
+            echo "Không có thay đổi điểm mới."
+          fi
+
+      - name: Cấu hình GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Đóng gói thư mục public/ để xuất bản
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./public
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: update-and-build
+    steps:
+      - name: Xuất bản lên GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

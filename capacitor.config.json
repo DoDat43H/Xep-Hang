@@ -1,0 +1,9 @@
+{
+  "appId": "vn.edu.nln.xephang1043",
+  "appName": "Xếp Hạng 10 & 43",
+  "webDir": "public",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}

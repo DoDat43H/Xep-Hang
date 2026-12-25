@@ -1,0 +1,33 @@
+{
+  "updated_at": "2026-12-26T00:09:28.048030+07:00",
+  "updated_at_display": "00:09:28 26/12/2026 (GMT+7)",
+  "next_update_at": "2026-12-26T12:00:00+07:00",
+  "next_update_display": "12:00 26/12/2026 (GMT+7)",
+  "schedule": "12:00 trưa mỗi ngày (GMT+7 / Asia/Ho_Chi_Minh)",
+  "history_dates": [
+    "2026-12-26"
+  ],
+  "stats": {
+    "total_roster": 231,
+    "matched_k43": 227,
+    "other_cohort": 4,
+    "not_found": 0,
+    "errors": 0,
+    "graded_combined": 231,
+    "graded_tbkt": 231,
+    "graded_tkm": 229,
+    "avg_combined": 6.5,
+    "avg_tbkt": 6.84,
+    "avg_tkm": 6.61,
+    "max_combined": 9.74,
+    "class10_count": 5,
+    "class43_count": 9,
+    "tier_counts": {
+      "Xuất sắc": 6,
+      "Giỏi": 22,
+      "Khá": 59,
+      "Trung bình": 124,
+      "Yếu": 20
+    }
+  }
+}

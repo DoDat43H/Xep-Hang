@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+uploads/
+.arena/
+node_modules/
+android/
+ios/
+*.zip

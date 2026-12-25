@@ -1,0 +1,40 @@
+{
+  "id": "./",
+  "name": "Bảng Xếp Hạng Lớp 10 & Lớp 43 — NLN Bình Dương",
+  "short_name": "XH 10 & 43",
+  "description": "Bảng xếp hạng điểm học tập tự động cập nhật 12:00 trưa mỗi ngày (GMT+7) cho học sinh Lớp 10 (10A10–10A14) và Lớp 43 (K43) — Trường Trung cấp Nông Lâm Nghiệp Bình Dương.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4F7F5",
+  "theme_color": "#0E6B50",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["education", "utilities"]
+}
