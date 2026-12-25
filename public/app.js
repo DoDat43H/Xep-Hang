@@ -731,96 +731,21 @@
     document.getElementById('studentModal').classList.add('open');
   };
 
-  window.downloadCSV = () => {
-    if (!state.data || !state.data.students) {
-      showToast('Chưa có dữ liệu để xuất CSV.');
-      return;
-    }
-    const headers = [
-      'Hạng toàn DS', 'Hạng lớp 10', 'Hạng lớp 43', 'Mã SV', 'Họ và tên',
-      'Lớp 10', 'Lớp 43/Khác', 'Khóa học', 'Ngành', 'Khoa',
-      'TB Tổng hợp', 'TBKT', 'TKM', 'Số môn có TKM', 'Tổng số môn', 'Xếp loại', 'Trạng thái',
-    ];
-    const csvCell = (v) => {
-      const s = String(v ?? '');
-      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
-    const rows = [headers.map(csvCell).join(',')];
-    for (const s of sortedStudents()) {
-      rows.push([
-        s.rank_all_combined ?? '',
-        s.rank_c10_combined ?? '',
-        s.rank_c43_combined ?? '',
-        s.student_code ?? '',
-        s.name ?? '',
-        s.class10 ?? '',
-        s.class43 ?? '',
-        s.cohort ?? '',
-        s.major ?? '',
-        s.faculty ?? '',
-        s.gpa_combined === null || s.gpa_combined === undefined ? '' : Number(s.gpa_combined).toFixed(2),
-        s.gpa_tbkt === null || s.gpa_tbkt === undefined ? '' : Number(s.gpa_tbkt).toFixed(2),
-        s.gpa_tkm === null || s.gpa_tkm === undefined ? '' : Number(s.gpa_tkm).toFixed(2),
-        s.graded_tkm ?? 0,
-        s.total_subjects ?? 0,
-        s.tier ?? '',
-        s.status === 'ok' ? 'K43' : (s.status ?? ''),
-      ].map(csvCell).join(','));
-    }
-    const blob = new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const dateStr = state.data.snapshot_date || new Date().toISOString().slice(0, 10);
-    a.href = url;
-    a.download = `xep-hang-lop10-lop43-${dateStr}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    showToast('Đã tải xuống file CSV (Excel)!');
-  };
-
-  window.openScheduleModal = async () => {
+  window.openScheduleModal = () => {
     const body = document.getElementById('scheduleModalBody');
-    const historyHtml = '<div style="color:var(--text-soft); font-size:12.5px;">Đang tải lịch sử...</div>';
     const modeNote = state.apiMode
-      ? '<b>Chế độ:</b> Máy chủ trực tiếp (hỗ trợ bấm Cập nhật ngay trên web)'
+      ? '<b>Chế độ:</b> Máy chủ trực tiếp'
       : '<b>Chế độ:</b> GitHub Pages tĩnh 0đ (tự động cập nhật bằng GitHub Actions)';
     body.innerHTML = `
-      <div style="padding:12px 14px; background:var(--primary-soft); border:1px solid var(--primary-border); border-radius:10px; margin-bottom:14px; font-size:13px;">
+      <div style="padding:14px 16px; background:var(--primary-soft); border:1px solid var(--primary-border); border-radius:10px; font-size:13px; display:flex; flex-direction:column; gap:6px;">
         <div><b>Lịch tự động:</b> 12:00 trưa mỗi ngày (giờ Việt Nam, GMT+7)</div>
-        <div style="margin-top:4px;">${modeNote}</div>
-        <div style="margin-top:4px;"><b>Lần cập nhật gần nhất:</b> ${esc(state.data?.updated_at_display || '—')}</div>
-        <div style="margin-top:4px;"><b>Lần kế tiếp dự kiến:</b> ${esc(state.data?.next_update_display || '—')}</div>
-        <div style="margin-top:4px;"><b>Thời gian đồng bộ:</b> ${esc(state.data?.duration_seconds ?? '—')} giây (${state.data?.stats?.total_roster || 0} học sinh)</div>
-      </div>
-      <div style="font-weight:700; font-size:13px; margin-bottom:8px;">Các bản chụp xếp hạng (Snapshot hằng ngày)</div>
-      <div id="historyListWrap">${historyHtml}</div>
-      <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-primary btn-sm" onclick="closeModal('scheduleModal'); triggerRefresh();">${state.apiMode ? 'Đồng bộ ngay bây giờ' : 'Cách cập nhật thủ công'}</button>
-        <button class="btn btn-sm" onclick="downloadCSV()">Tải file Excel (CSV)</button>
-        <a class="btn btn-sm" href="${esc(state.dataUrl)}" target="_blank">Xem dữ liệu JSON</a>
+        <div>${modeNote}</div>
+        <div><b>Lần cập nhật gần nhất:</b> ${esc(state.data?.updated_at_display || '—')}</div>
+        <div><b>Lần kế tiếp dự kiến:</b> ${esc(state.data?.next_update_display || '—')}</div>
+        <div><b>Thời gian đồng bộ:</b> ${esc(state.data?.duration_seconds ?? '—')} giây (${state.data?.stats?.total_roster || 0} học sinh)</div>
       </div>
     `;
     document.getElementById('scheduleModal').classList.add('open');
-    try {
-      const res = await fetch(state.apiMode ? './api/history' : './data/history/index.json', { cache: 'no-store' });
-      const hist = await res.json();
-      const items = (hist.dates || []).slice().reverse();
-      document.getElementById('historyListWrap').innerHTML = items.length
-        ? items.map((d) => {
-          const href = state.apiMode ? `./api/history/${encodeURIComponent(d)}` : `./data/history/${encodeURIComponent(d)}.json`;
-          return `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border:1px solid var(--border); border-radius:8px; margin-bottom:6px; font-size:12.5px;">
-              <span style="font-weight:600;">📅 Ngày ${esc(d)}</span>
-              <a class="btn btn-sm" href="${href}" target="_blank">JSON</a>
-            </div>
-          `;
-        }).join('')
-        : '<div style="color:var(--text-soft); font-size:12.5px;">Chưa có bản chụp nào.</div>';
-    } catch {
-      document.getElementById('historyListWrap').innerHTML = '<div style="color:var(--text-soft); font-size:12.5px;">Không tải được lịch sử.</div>';
-    }
   };
 
   window.openInstallModal = () => {
@@ -846,62 +771,6 @@
       document.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
     }
   });
-
-  // Live refresh & progress polling
-  function updateProgressUI(st) {
-    const banner = document.getElementById('progressBanner');
-    const btn = document.getElementById('refreshBtn');
-    if (st.running) {
-      banner.classList.add('show');
-      btn.disabled = true;
-      const total = st.total || 231;
-      const pct = Math.min(100, Math.round(((st.done || 0) / total) * 100));
-      document.getElementById('progressText').textContent = st.message || `Đang tra cứu ${st.done}/${total}...`;
-      document.getElementById('progressFill').style.width = `${pct}%`;
-      document.getElementById('progressPct').textContent = `${pct}%`;
-    } else {
-      banner.classList.remove('show');
-      btn.disabled = false;
-    }
-  }
-
-  function startPollingStatus() {
-    if (state.pollTimer) clearInterval(state.pollTimer);
-    state.pollTimer = setInterval(async () => {
-      try {
-        const res = await fetch('/api/status', { cache: 'no-store' });
-        const st = await res.json();
-        updateProgressUI(st);
-        if (!st.running) {
-          clearInterval(state.pollTimer);
-          state.pollTimer = null;
-          await loadData(true);
-          showToast('Đã cập nhật bảng xếp hạng mới nhất!');
-        }
-      } catch {}
-    }, 900);
-  }
-
-  window.triggerRefresh = async () => {
-    if (!state.apiMode) {
-      showToast('Bản GitHub Pages tự cập nhật lúc 12:00 trưa VN mỗi ngày. Muốn chạy ngay: vào GitHub → Actions → Run workflow!', 4600);
-      return;
-    }
-    try {
-      const res = await fetch('./api/refresh', { method: 'POST' });
-      const data = await res.json();
-      if (res.status === 409) {
-        showToast('Đang có tiến trình cập nhật chạy sẵn...');
-      } else {
-        showToast('Bắt đầu đồng bộ điểm từ cổng đào tạo...');
-      }
-      updateProgressUI({ running: true, done: 0, total: state.data?.stats?.total_roster || 231, message: data.message });
-      startPollingStatus();
-    } catch {
-      state.apiMode = false;
-      showToast('Không có backend trực tiếp. Vào GitHub → Actions → Run workflow để cập nhật ngay!', 4200);
-    }
-  };
 
   function renderAll() {
     if (!state.data) return;
@@ -937,10 +806,6 @@
         state.data = await res.json();
         state.apiMode = c.api;
         state.dataUrl = c.url;
-        const rBtn = document.getElementById('refreshBtn');
-        if (rBtn && !state.apiMode) {
-          rBtn.title = 'Tự động cập nhật 12:00 trưa VN mỗi ngày qua GitHub Actions';
-        }
         populateFilterDropdowns();
         renderAll();
         return;
