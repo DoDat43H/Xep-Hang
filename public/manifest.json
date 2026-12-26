@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Bảng Xếp Hạng Lớp 10 & Lớp 43 — NLN Bình Dương",
-  "short_name": "XH 10 & 43",
+  "name": "Xếp hạng",
+  "short_name": "Xếp hạng",
   "description": "Bảng xếp hạng điểm học tập tự động cập nhật 12:00 trưa mỗi ngày (GMT+7) cho học sinh Lớp 10 (10A10–10A14) và Lớp 43 (K43) — Trường Trung cấp Nông Lâm Nghiệp Bình Dương.",
   "start_url": "./",
   "scope": "./",

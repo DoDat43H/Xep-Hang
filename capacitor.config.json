@@ -1,6 +1,6 @@
 {
   "appId": "vn.edu.nln.xephang1043",
-  "appName": "Xếp Hạng 10 & 43",
+  "appName": "Xếp hạng",
   "webDir": "public",
   "bundledWebRuntime": false,
   "server": {
