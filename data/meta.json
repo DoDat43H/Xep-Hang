@@ -1,11 +1,12 @@
 {
-  "updated_at": "2026-12-26T14:18:49.495419+07:00",
-  "updated_at_display": "14:18:49 26/12/2026 (GMT+7)",
-  "next_update_at": "2026-12-27T12:00:00+07:00",
-  "next_update_display": "12:00 27/12/2026 (GMT+7)",
+  "updated_at": "2026-12-27T12:33:15.985438+07:00",
+  "updated_at_display": "12:33:15 27/12/2026 (GMT+7)",
+  "next_update_at": "2026-12-28T12:00:00+07:00",
+  "next_update_display": "12:00 28/12/2026 (GMT+7)",
   "schedule": "12:00 trưa mỗi ngày (GMT+7 / Asia/Ho_Chi_Minh)",
   "history_dates": [
-    "2026-12-26"
+    "2026-12-26",
+    "2026-12-27"
   ],
   "stats": {
     "total_roster": 231,
