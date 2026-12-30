@@ -1,14 +1,15 @@
 {
-  "updated_at": "2026-12-29T13:17:37.697130+07:00",
-  "updated_at_display": "13:17:37 29/12/2026 (GMT+7)",
-  "next_update_at": "2026-12-30T12:00:00+07:00",
-  "next_update_display": "12:00 30/12/2026 (GMT+7)",
+  "updated_at": "2026-12-30T12:43:22.045150+07:00",
+  "updated_at_display": "12:43:22 30/12/2026 (GMT+7)",
+  "next_update_at": "2026-12-31T12:00:00+07:00",
+  "next_update_display": "12:00 31/12/2026 (GMT+7)",
   "schedule": "12:00 trưa mỗi ngày (GMT+7 / Asia/Ho_Chi_Minh)",
   "history_dates": [
     "2026-12-26",
     "2026-12-27",
     "2026-12-28",
-    "2026-12-29"
+    "2026-12-29",
+    "2026-12-30"
   ],
   "stats": {
     "total_roster": 231,
@@ -16,20 +17,20 @@
     "other_cohort": 4,
     "not_found": 0,
     "errors": 0,
-    "graded_combined": 227,
-    "graded_tbkt": 227,
-    "graded_tkm": 225,
-    "avg_combined": 6.57,
-    "avg_tbkt": 6.9,
-    "avg_tkm": 6.6,
+    "graded_combined": 231,
+    "graded_tbkt": 231,
+    "graded_tkm": 229,
+    "avg_combined": 6.58,
+    "avg_tbkt": 6.91,
+    "avg_tkm": 6.61,
     "max_combined": 9.79,
     "class10_count": 5,
     "class43_count": 9,
     "tier_counts": {
       "Xuất sắc": 6,
       "Giỏi": 24,
-      "Khá": 64,
-      "Trung bình": 117,
+      "Khá": 67,
+      "Trung bình": 118,
       "Yếu": 16
     }
   }
