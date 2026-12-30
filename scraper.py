@@ -4,7 +4,7 @@ Trình thu thập và tính xếp hạng điểm sinh viên từ Cổng thông t
 Trường Trung cấp Nông Lâm Nghiệp Bình Dương:
 https://nln.phanmemdaotao.edu.vn/Pages/Sims/SubjectMarkOfStudent.aspx?tid=8
 
-Tự động lưu riêng tư: KHÔNG lưu/công khai ngày sinh, nơi sinh, SĐT hay CCCD.
+Thu thập thông tin hồ sơ học sinh (họ tên, ngày sinh, nơi sinh, giới tính, mã SV, lớp, ngành, khoa, khóa học) và điểm số.
 """
 
 from __future__ import annotations
@@ -155,21 +155,34 @@ def parse_student_html(page: str) -> tuple[dict[str, str] | None, list[dict[str,
         return None, [], ddl_options
 
     info_text = _clean_text(m_info.group(1))
-    # Explicitly parse non-sensitive fields only (omit Ngày sinh & Nơi sinh)
+    # Parse labeled cells from the 800px student info table (including Ngày sinh & Nơi sinh)
     def grab(label: str, next_labels: list[str]) -> str:
         nxt = "|".join(re.escape(x) for x in next_labels)
         m = re.search(rf"{re.escape(label)}\s*:\s*(.*?)(?=\s*(?:{nxt})\s*:|$)", info_text)
         return m.group(1).strip() if m else ""
 
+    cell_map: dict[str, str] = {}
+    for m_td in re.finditer(r"<td[^>]*>(.*?)</td>", m_info.group(1), re.S | re.I):
+        td_txt = _clean_text(m_td.group(1))
+        if ":" in td_txt:
+            k, v = td_txt.split(":", 1)
+            cell_map[k.strip()] = v.strip()
+
     all_labels = ["Họ tên", "Ngày sinh", "Ngành", "Mã SV", "Nơi sinh", "Khoa", "Lớp", "Giới tính", "Khóa học"]
+    def get_field(label: str) -> str:
+        val = cell_map.get(label, "").strip()
+        return val if val else grab(label, all_labels)
+
     info = {
-        "full_name": grab("Họ tên", all_labels),
-        "major": grab("Ngành", all_labels),
-        "student_code": grab("Mã SV", all_labels).upper(),
-        "faculty": grab("Khoa", all_labels),
-        "class43": grab("Lớp", all_labels).upper(),
-        "gender": grab("Giới tính", all_labels),
-        "cohort": grab("Khóa học", all_labels).upper(),
+        "full_name": get_field("Họ tên"),
+        "birth_date": get_field("Ngày sinh"),
+        "major": get_field("Ngành"),
+        "student_code": get_field("Mã SV").upper(),
+        "birth_place": get_field("Nơi sinh"),
+        "faculty": get_field("Khoa"),
+        "class43": get_field("Lớp").upper(),
+        "gender": get_field("Giới tính"),
+        "cohort": get_field("Khóa học").upper(),
     }
 
     subjects: list[dict[str, Any]] = []
@@ -410,6 +423,8 @@ def _lookup_one(
             "faculty": "",
             "cohort": "",
             "gender": "",
+            "birth_date": "",
+            "birth_place": "",
             "status": "not_found",
             "subjects": [],
             **compute_metrics([]),
@@ -424,6 +439,8 @@ def _lookup_one(
             "faculty": "",
             "cohort": "",
             "gender": "",
+            "birth_date": "",
+            "birth_place": "",
             "status": "error",
             "error": str(exc),
             "subjects": [],
@@ -449,6 +466,8 @@ def _build_record(
         "faculty": info.get("faculty", ""),
         "cohort": info.get("cohort", ""),
         "gender": info.get("gender", ""),
+        "birth_date": info.get("birth_date", ""),
+        "birth_place": info.get("birth_place", ""),
         "status": status,
         "subjects": subjects,
         **metrics,

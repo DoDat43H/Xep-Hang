@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nln-rank-v5';
+const CACHE_NAME = 'nln-rank-v6';
 const STATIC_ASSETS = [
   './',
   './index.html',

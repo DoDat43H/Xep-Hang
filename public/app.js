@@ -356,7 +356,7 @@
           <td class="center">${rankPill(rk, delta)}</td>
           <td>
             <div class="student-name">${esc(s.name)}</div>
-            <div class="student-sub">${esc(s.student_code)}</div>
+            <div class="student-sub">${esc(s.student_code)}${s.birth_date ? ` • ${esc(s.birth_date)}` : ''}</div>
           </td>
           <td><span class="chip chip-c10">${esc(s.class10)}</span></td>
           <td><span class="chip ${s.class43?.startsWith('43') ? 'chip-c43' : 'chip-k42'}">${esc(s.class43 || s.cohort)}</span></td>
@@ -481,7 +481,7 @@
           <td class="center hide-sm tabular" style="color:var(--text-muted); font-weight:600;">#${cls ? (rkAll ?? '—') : (rkLocal ?? '—')}</td>
           <td>
             <div class="student-name">${esc(s.name)}</div>
-            <div class="student-sub">${esc(s.student_code)}</div>
+            <div class="student-sub">${esc(s.student_code)}${s.birth_date ? ` • ${esc(s.birth_date)}` : ''}</div>
           </td>
           <td><span class="chip chip-c10">${esc(s.class10)}</span></td>
           <td><span class="chip ${s.class43?.startsWith('43') ? 'chip-c43' : 'chip-k42'}">${esc(s.class43 || s.cohort)}</span></td>
@@ -538,7 +538,7 @@
           <td class="center hide-sm tabular" style="color:var(--text-muted); font-weight:600;">#${cls ? (rkAll ?? '—') : (rkLocal ?? '—')}</td>
           <td>
             <div class="student-name">${esc(s.name)}</div>
-            <div class="student-sub">${esc(s.student_code)} • ${esc(s.major)}</div>
+            <div class="student-sub">${esc(s.student_code)}${s.birth_date ? ` • ${esc(s.birth_date)}` : ''} • ${esc(s.major)}</div>
           </td>
           <td><span class="chip chip-c43">${esc(s.class43)}</span></td>
           <td><span class="chip chip-c10">${esc(s.class10)}</span></td>
@@ -572,7 +572,7 @@
       if (f43 && s.class43 !== f43) return false;
       if (ft && getTier(s) !== ft) return false;
       if (q) {
-        const hay = normVi(`${s.name} ${s.student_code} ${s.class10} ${s.class43} ${s.major} ${s.faculty}`);
+        const hay = normVi(`${s.name} ${s.student_code} ${s.class10} ${s.class43} ${s.major} ${s.faculty} ${s.birth_date || ''} ${s.birth_place || ''} ${s.gender || ''}`);
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -590,12 +590,18 @@
     body.innerHTML = list.map((s) => {
       const rk = getRank(s, 'all');
       const delta = state.formula === 'combined' ? (s.delta_all || 0) : 0;
+      const subParts = [
+        s.student_code,
+        s.birth_date || '',
+        s.birth_place || '',
+        s.cohort && s.cohort !== 'K43' ? s.cohort : '',
+      ].filter(Boolean);
       return `
         <tr class="clickable" onclick="openStudent('${esc(s.student_code || s.name)}')">
           <td class="center">${rankPill(rk, delta)}</td>
           <td>
             <div class="student-name">${esc(s.name)}</div>
-            <div class="student-sub">${esc(s.student_code)}${s.cohort && s.cohort !== 'K43' ? ` • ${esc(s.cohort)}` : ''}</div>
+            <div class="student-sub-ellipsis" title="${esc(subParts.join(' • '))}">${esc(subParts.join(' • '))}</div>
           </td>
           <td><span class="chip chip-c10">${esc(s.class10)}</span></td>
           <td>
@@ -631,6 +637,104 @@
         </td>
       </tr>
     `).join('') || `<tr><td colspan="9" class="empty-state">Không tìm thấy môn học.</td></tr>`;
+  };
+
+  // Active subjects matching scraper.py compute_metrics()
+  function getActiveSubjects(student) {
+    const all = student.subjects || [];
+    const cur = all.filter((sub) => (sub.term || '').includes('2026-2027'));
+    return cur.length ? cur : all;
+  }
+
+  function fmtMult(v, w) {
+    const vs = Number.isInteger(v) ? String(v) : String(v);
+    const ws = Number.isInteger(w) ? String(w) : String(w);
+    return `${vs}×${ws}`;
+  }
+
+  function buildStudentCalcHtml(s) {
+    const active = getActiveSubjects(s);
+    const combItems = [];
+    const tbktItems = [];
+    const tkmItems = [];
+    let combSum = 0, combW = 0;
+    let tbktSum = 0, tbktW = 0;
+    let tkmSum = 0, tkmW = 0;
+
+    for (const sub of active) {
+      const w = Number(sub.credits) > 0 ? Number(sub.credits) : 1;
+      if (sub.tkm_best !== null && sub.tkm_best !== undefined) {
+        tkmItems.push({ name: sub.name, score: sub.tkm_best, w });
+        tkmSum += sub.tkm_best * w;
+        tkmW += w;
+      }
+      if (sub.tbkt !== null && sub.tbkt !== undefined) {
+        tbktItems.push({ name: sub.name, score: sub.tbkt, w });
+        tbktSum += sub.tbkt * w;
+        tbktW += w;
+      }
+      const eff = (sub.tkm_best !== null && sub.tkm_best !== undefined) ? sub.tkm_best : sub.tbkt;
+      if (eff !== null && eff !== undefined) {
+        const src = (sub.tkm_best !== null && sub.tkm_best !== undefined) ? 'TKM' : 'TBKT';
+        combItems.push({ name: sub.name, score: eff, w, src });
+        combSum += eff * w;
+        combW += w;
+      }
+    }
+
+    const ungradedCount = active.length - combItems.length;
+    const renderBlock = (title, gpa, items, sum, totalW, isCombined) => {
+      const expr = items.length
+        ? `(${items.map((x) => fmtMult(x.score, x.w)).join(' + ')}) / (${items.map((x) => x.w).join(' + ')}) = ${sum.toFixed(2).replace(/\.00$/, '')} / ${totalW} = ${fmt(gpa)}`
+        : 'Chưa có môn nào có điểm để tính.';
+      const chips = items.map((x) => `
+        <span class="calc-subj-chip ${isCombined && x.src === 'TKM' ? 'tkm' : ''}">
+          ${esc(x.name)}: <b>${x.score}×${x.w}</b>${isCombined ? ` (${x.src})` : ''}
+        </span>
+      `).join('');
+      return `
+        <div class="calc-block">
+          <div class="calc-block-head">
+            <span>${title}</span>
+            <span class="tabular" style="color:var(--primary);">${fmt(gpa)}</span>
+          </div>
+          <div class="calc-formula-line">${esc(expr)}</div>
+          ${chips ? `<div class="calc-chips">${chips}</div>` : ''}
+        </div>
+      `;
+    };
+
+    return `
+      ${renderBlock('TB Tổng hợp (ưu tiên TKM, chưa thi lấy TBKT)', s.gpa_combined, combItems, combSum, combW, true)}
+      ${ungradedCount > 0 ? `<div style="font-size:11.5px; color:var(--text-soft); margin:-2px 0 8px 2px;">* Không tính ${ungradedCount} môn chưa có điểm kiểm tra/thi trong học kỳ.</div>` : ''}
+      ${renderBlock('TBKT (chỉ tính điểm kiểm tra quá trình)', s.gpa_tbkt, tbktItems, tbktSum, tbktW, false)}
+      ${renderBlock('TKM (chỉ tính các môn đã thi tổng kết)', s.gpa_tkm, tkmItems, tkmSum, tkmW, false)}
+      <div class="calc-block">
+        <div class="calc-block-head">
+          <span>Công thức điểm từng môn &amp; xếp loại</span>
+        </div>
+        <div class="calc-formula-line">TBKT = (Σ KTTX×1 + Σ KTĐK×2) / (SL KTTX + 2×SL KTĐK) &nbsp;|&nbsp; TKM = (TBKT×2 + Thi×3) / 5</div>
+        <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">
+          <b>KTTX</b> hệ số 1, <b>KTĐK</b> hệ số 2, <b>Thi</b> chiếm 60% TKM (làm tròn 1 chữ số; ĐẠT khi TKM ≥ 5.0).
+          Xếp loại: <b>Xuất sắc</b> ≥ 9.0 · <b>Giỏi</b> 8.0–8.99 · <b>Khá</b> 7.0–7.99 · <b>Trung bình</b> 5.0–6.99 · <b>Yếu</b> &lt; 5.0.
+        </div>
+      </div>
+    `;
+  }
+
+  window.toggleStudentCalc = (forceOpen = null) => {
+    const btn = document.getElementById('studentCalcToggle');
+    const box = document.getElementById('studentCalcBreakdown');
+    if (!btn || !box) return;
+    const next = forceOpen !== null ? forceOpen : !box.classList.contains('open');
+    box.classList.toggle('open', next);
+    btn.classList.toggle('open', next);
+    const label = btn.querySelector('.calc-toggle-text');
+    if (label) {
+      label.textContent = next
+        ? 'Ẩn cách tính điểm chi tiết'
+        : 'Xem cách tính điểm chi tiết';
+    }
   };
 
   // Student detail modal
@@ -671,6 +775,36 @@
     }).join('');
 
     document.getElementById('modalStudentBody').innerHTML = `
+      <div class="student-profile-grid">
+        <div class="profile-item">
+          <div class="profile-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+          <div class="profile-text">
+            <span class="profile-label">Ngày sinh</span>
+            <span class="profile-val tabular">${esc(s.birth_date || 'Chưa cập nhật')}</span>
+          </div>
+        </div>
+        <div class="profile-item profile-place">
+          <div class="profile-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div class="profile-text">
+            <span class="profile-label">Nơi sinh</span>
+            <span class="profile-val">${esc(s.birth_place || 'Chưa cập nhật')}</span>
+          </div>
+        </div>
+        <div class="profile-item">
+          <div class="profile-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div class="profile-text">
+            <span class="profile-label">Giới tính</span>
+            <span class="profile-val">${esc(s.gender || '—')}</span>
+          </div>
+        </div>
+      </div>
+
       <div class="modal-ranks">
         <div class="modal-rank-box">
           <div class="modal-rank-label">Hạng toàn DS</div>
@@ -689,19 +823,30 @@
         </div>
       </div>
 
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px;">
-        <div style="padding:10px 12px; border:1px solid var(--primary-border); background:var(--primary-soft); border-radius:10px;">
-          <div style="font-size:11px; font-weight:600; color:var(--primary);">TB Tổng hợp (HSMH)</div>
-          <div class="tabular" style="font-size:21px; font-weight:800; color:var(--primary);">${fmt(s.gpa_combined)}</div>
-        </div>
-        <div style="padding:10px 12px; border:1px solid var(--border); background:var(--surface-2); border-radius:10px;">
-          <div style="font-size:11px; font-weight:600; color:var(--text-muted);">TBKT (Kiểm tra)</div>
-          <div class="tabular" style="font-size:21px; font-weight:800;">${fmt(s.gpa_tbkt)}</div>
-        </div>
-        <div style="padding:10px 12px; border:1px solid var(--border); background:var(--surface-2); border-radius:10px;">
-          <div style="font-size:11px; font-weight:600; color:var(--text-muted);">TKM (Đã thi)</div>
-          <div class="tabular" style="font-size:21px; font-weight:800;">${fmt(s.gpa_tkm)}</div>
-        </div>
+      <div class="modal-score-grid">
+        <button type="button" class="modal-score-card primary" onclick="toggleStudentCalc(true)" title="Nhấn để xem cách tính TB Tổng hợp">
+          <div class="modal-score-label">TB Tổng hợp (HSMH)</div>
+          <div class="modal-score-val">${fmt(s.gpa_combined)}</div>
+        </button>
+        <button type="button" class="modal-score-card" onclick="toggleStudentCalc(true)" title="Nhấn để xem cách tính TBKT">
+          <div class="modal-score-label">TBKT (Kiểm tra)</div>
+          <div class="modal-score-val">${fmt(s.gpa_tbkt)}</div>
+        </button>
+        <button type="button" class="modal-score-card" onclick="toggleStudentCalc(true)" title="Nhấn để xem cách tính TKM">
+          <div class="modal-score-label">TKM (Đã thi)</div>
+          <div class="modal-score-val">${fmt(s.gpa_tkm)}</div>
+        </button>
+      </div>
+
+      <button type="button" id="studentCalcToggle" class="calc-toggle-btn" onclick="toggleStudentCalc()">
+        <span class="calc-toggle-left">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/><line x1="8" y1="19" x2="16" y2="19"/></svg>
+          <span class="calc-toggle-text">Xem cách tính điểm chi tiết</span>
+        </span>
+        <svg class="calc-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div id="studentCalcBreakdown" class="calc-breakdown">
+        ${buildStudentCalcHtml(s)}
       </div>
 
       <div class="card">
@@ -729,6 +874,124 @@
       </div>
     `;
     document.getElementById('studentModal').classList.add('open');
+  };
+
+  function buildFormulaModalHtml() {
+    const top = sortedStudents().filter((s) => s.gpa_combined !== null && s.gpa_combined !== undefined)[0];
+    let exampleHtml = '';
+    if (top) {
+      const active = getActiveSubjects(top);
+      const combItems = active
+        .map((sub) => {
+          const w = Number(sub.credits) > 0 ? Number(sub.credits) : 1;
+          const eff = (sub.tkm_best !== null && sub.tkm_best !== undefined) ? sub.tkm_best : sub.tbkt;
+          const src = (sub.tkm_best !== null && sub.tkm_best !== undefined) ? 'TKM' : (sub.tbkt !== null && sub.tbkt !== undefined ? 'TBKT' : null);
+          return eff !== null && eff !== undefined ? { name: sub.name, score: eff, w, src } : null;
+        })
+        .filter(Boolean);
+      const numStr = combItems.map((x) => `${x.score}×${x.w}`).join(' + ');
+      const denStr = combItems.map((x) => x.w).join(' + ');
+      const sumVal = combItems.reduce((acc, x) => acc + x.score * x.w, 0);
+      const sumW = combItems.reduce((acc, x) => acc + x.w, 0);
+      exampleHtml = `
+        <div class="example-box">
+          <div class="example-box-head">
+            📌 Ví dụ thực tế: <a href="javascript:void(0)" onclick="closeModal('formulaModal'); openStudent('${esc(top.student_code || top.name)}')" style="color:var(--primary); text-decoration:underline;">${esc(top.name)} (${esc(top.student_code)})</a>
+          </div>
+          <div style="color:var(--text-muted); margin-bottom:6px;">
+            Ngày sinh: <b>${esc(top.birth_date || '—')}</b> • Nơi sinh: <b>${esc(top.birth_place || '—')}</b> • Lớp 10: <b>${esc(top.class10)}</b> • Lớp 43: <b>${esc(top.class43 || '—')}</b>
+          </div>
+          <div class="calc-formula-line">(${esc(numStr)}) / (${esc(denStr)}) = ${sumVal.toFixed(2).replace(/\.00$/, '')} / ${sumW} = ${fmt(top.gpa_combined)}</div>
+          <div class="calc-chips">
+            ${combItems.map((x) => `<span class="calc-subj-chip ${x.src === 'TKM' ? 'tkm' : ''}">${esc(x.name)}: <b>${x.score}×${x.w}</b> (${x.src})</span>`).join('')}
+          </div>
+          <div style="margin-top:8px; font-size:12px; color:var(--text-muted);">
+            Tương tự: <b>TBKT = ${fmt(top.gpa_tbkt)}</b> (trung bình gia quyền HSMH các môn có điểm kiểm tra) · <b>TKM = ${fmt(top.gpa_tkm)}</b> (trung bình gia quyền HSMH các môn đã thi tổng kết).
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="formula-grid">
+        <div class="formula-box highlight">
+          <div class="formula-title">1. TB Tổng hợp (HSMH) — Xếp hạng chính</div>
+          <div class="formula-expr">TB Tổng hợp = Σ(Điểm môn × HSMH) / Σ(HSMH)</div>
+          <div class="formula-desc">
+            Ưu tiên lấy điểm <b>TKM</b> cao nhất của từng môn; môn chưa thi lấy <b>TBKT</b>. Môn chưa có điểm nào không đưa vào tử số lẫn mẫu số. Làm tròn <b>2 chữ số thập phân</b>.
+          </div>
+        </div>
+        <div class="formula-box">
+          <div class="formula-title">2. Điểm từng môn (KTTX, KTĐK, TBKT, TKM)</div>
+          <div class="formula-expr">TBKT = (Σ KTTX×1 + Σ KTĐK×2) / (SL KTTX + 2×SL KTĐK)<br/>TKM &nbsp;= (TBKT × 2 + Điểm thi × 3) / 5</div>
+          <div class="formula-desc">
+            <b>KTTX</b> hệ số 1, <b>KTĐK</b> hệ số 2. Khi đã thi (L1/L2/L3), <b>TKM = 40% TBKT + 60% Thi</b> (làm tròn 1 chữ số; lấy TKM cao nhất nếu thi nhiều lần). <b>ĐẠT</b> khi <b>TKM ≥ 5.0</b>.
+          </div>
+        </div>
+        <div class="formula-box">
+          <div class="formula-title">3. Chế độ TBKT &amp; TKM (Đã thi)</div>
+          <div class="formula-expr">TBKT = Σ(TBKT × HSMH) / Σ(HSMH có TBKT)<br/>TKM &nbsp;= Σ(TKM &nbsp;× HSMH) / Σ(HSMH đã có TKM)</div>
+          <div class="formula-desc">
+            Dùng thanh chuyển đổi <b>TB Tổng hợp / TBKT / TKM</b> ở đầu mỗi bảng để xem xếp hạng theo từng tiêu chí riêng biệt.
+          </div>
+        </div>
+        <div class="formula-box">
+          <div class="formula-title">4. Xếp hạng lớp &amp; Quy tắc đồng hạng</div>
+          <ul class="rule-list" style="margin-top:2px;">
+            <li><b>Điểm TB Lớp 10 / Lớp 43:</b> Trung bình cộng điểm các học sinh trong lớp đã có điểm (4 HS khóa K42 không gộp vào TB Lớp 43).</li>
+            <li><b>Đồng hạng (1, 2, 2, 4):</b> Bằng điểm sẽ đồng hạng; thứ tự ưu tiên hiển thị: <b>TKM → TBKT → số môn có điểm → Mã SV</b>.</li>
+            <li><b>Biến động ▲ / ▼:</b> Số hạng tăng/giảm so với lần cập nhật ngày hôm trước.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tier-scale-grid" aria-label="Thang xếp loại học lực">
+        <div class="tier-scale-item"><span class="tier-badge tier-xs">Xuất sắc</span><span class="tier-scale-range">9.00 – 10.00</span></div>
+        <div class="tier-scale-item"><span class="tier-badge tier-gioi">Giỏi</span><span class="tier-scale-range">8.00 – 8.99</span></div>
+        <div class="tier-scale-item"><span class="tier-badge tier-kha">Khá</span><span class="tier-scale-range">7.00 – 7.99</span></div>
+        <div class="tier-scale-item"><span class="tier-badge tier-tb">Trung bình</span><span class="tier-scale-range">5.00 – 6.99</span></div>
+        <div class="tier-scale-item"><span class="tier-badge tier-yeu">Yếu</span><span class="tier-scale-range">&lt; 5.00</span></div>
+      </div>
+
+      ${exampleHtml}
+    `;
+  }
+
+  function renderScoringExample() {
+    const el = document.getElementById('scoringLiveExample');
+    if (!el || !state.data) return;
+    const top = sortedStudents().filter((s) => s.gpa_combined !== null && s.gpa_combined !== undefined)[0];
+    if (!top) return;
+    const active = getActiveSubjects(top);
+    const combItems = active
+      .map((sub) => {
+        const w = Number(sub.credits) > 0 ? Number(sub.credits) : 1;
+        const eff = (sub.tkm_best !== null && sub.tkm_best !== undefined) ? sub.tkm_best : sub.tbkt;
+        const src = (sub.tkm_best !== null && sub.tkm_best !== undefined) ? 'TKM' : (sub.tbkt !== null && sub.tbkt !== undefined ? 'TBKT' : null);
+        return eff !== null && eff !== undefined ? { name: sub.name, score: eff, w, src } : null;
+      })
+      .filter(Boolean);
+    const numStr = combItems.map((x) => `${x.score}×${x.w}`).join(' + ');
+    const denStr = combItems.map((x) => x.w).join(' + ');
+    const sumVal = combItems.reduce((acc, x) => acc + x.score * x.w, 0);
+    const sumW = combItems.reduce((acc, x) => acc + x.w, 0);
+
+    el.innerHTML = `
+      <div class="example-box-head">
+        📌 Ví dụ minh họa thực tế:
+        <a href="javascript:void(0)" onclick="openStudent('${esc(top.student_code || top.name)}')" style="color:var(--primary); text-decoration:underline;">${esc(top.name)}</a>
+        <span style="font-weight:600; color:var(--text-muted);">(${esc(top.student_code)} • ${esc(top.birth_date || '—')} • ${esc(top.birth_place || '—')})</span>
+      </div>
+      <div class="calc-formula-line">TB Tổng hợp = (${esc(numStr)}) / (${esc(denStr)}) = ${sumVal.toFixed(2).replace(/\.00$/, '')} / ${sumW} = ${fmt(top.gpa_combined)}</div>
+      <div class="calc-chips">
+        ${combItems.map((x) => `<span class="calc-subj-chip ${x.src === 'TKM' ? 'tkm' : ''}">${esc(x.name)}: <b>${x.score}×${x.w}</b> (${x.src})</span>`).join('')}
+      </div>
+    `;
+  }
+
+  window.openFormulaModal = () => {
+    document.getElementById('formulaModalBody').innerHTML = buildFormulaModalHtml();
+    document.getElementById('formulaModal').classList.add('open');
   };
 
   window.openScheduleModal = () => {
@@ -787,6 +1050,7 @@
     renderClass43View();
     renderStudentsTable();
     renderSubjects();
+    renderScoringExample();
   }
 
   async function loadData(silent = false) {

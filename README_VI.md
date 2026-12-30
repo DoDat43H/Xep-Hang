@@ -5,7 +5,7 @@
 - **Nguồn dữ liệu:** `https://nln.phanmemdaotao.edu.vn/Pages/Sims/SubjectMarkOfStudent.aspx?tid=8`
 - **Tự động cập nhật:** **12:00 trưa mỗi ngày (GMT+7 / Việt Nam)** (`cron: '0 5 * * *'` UTC).
 - **Danh sách:** 231 học sinh (`10A10`–`10A14`) và 9 lớp nghề K43 (`43A`, `43B`, `43C`, `43D`, `43E`, `43F`, `43H`, `43K`, `43M`).
-- **Quyền riêng tư:** Không lưu và không hiển thị ngày sinh, nơi sinh, SĐT hay CCCD.
+- **Thông tin học sinh & Cách tính điểm:** Hiển thị đầy đủ **Ngày sinh**, **Nơi sinh**, **Giới tính** của từng học sinh, kèm bảng giải thích **Cách tính điểm & Quy tắc xếp hạng** chi tiết (và bảng tách công thức tính điểm trực tiếp cho từng học sinh). Không thu thập SĐT hay CCCD.
 
 ---
 
