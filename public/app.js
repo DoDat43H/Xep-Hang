@@ -704,6 +704,28 @@
       `;
     };
 
+    // Build a real per-subject worked example for TKM = (TBKT × 40% + Thi × 60%)
+    const sampleSub = active.find((sub) => sub.tbkt !== null && sub.tbkt !== undefined && sub.exam_l1 !== null && sub.exam_l1 !== undefined && sub.tkm_l1 !== null && sub.tkm_l1 !== undefined);
+    let subjExampleHtml = '';
+    if (sampleSub) {
+      const kttx = sampleSub.kttx || [];
+      const ktdk = sampleSub.ktdk || [];
+      const tbktParts = [];
+      if (kttx.length) tbktParts.push(`${kttx.join('+')}`);
+      if (ktdk.length) tbktParts.push(ktdk.length === 1 ? `${ktdk[0]}×2` : `(${ktdk.join('+')})×2`);
+      const denParts = [];
+      if (kttx.length) denParts.push(`${kttx.length}`);
+      if (ktdk.length) denParts.push(`${ktdk.length * 2}`);
+      const tbktLine = tbktParts.length ? `TBKT = (${tbktParts.join(' + ')}) / (${denParts.join(' + ')}) = ${sampleSub.tbkt} → ` : '';
+      const tkmCalcRaw = sampleSub.tbkt * 0.4 + sampleSub.exam_l1 * 0.6;
+      const tkmCalcDisp = Math.round(tkmCalcRaw * 10) / 10;
+      subjExampleHtml = `
+        <div class="calc-formula-line" style="margin-top:6px; white-space:normal;">
+          Ví dụ môn <b>${esc(sampleSub.name)}</b>: ${esc(tbktLine)}TKM = (${sampleSub.tbkt} × 40% + ${sampleSub.exam_l1} × 60%) = ${tkmCalcDisp.toFixed(1)}
+        </div>
+      `;
+    }
+
     return `
       ${renderBlock('TB Tổng hợp (ưu tiên TKM, chưa thi lấy TBKT)', s.gpa_combined, combItems, combSum, combW, true)}
       ${ungradedCount > 0 ? `<div style="font-size:11.5px; color:var(--text-soft); margin:-2px 0 8px 2px;">* Không tính ${ungradedCount} môn chưa có điểm kiểm tra/thi trong học kỳ.</div>` : ''}
@@ -713,9 +735,10 @@
         <div class="calc-block-head">
           <span>Công thức điểm từng môn &amp; xếp loại</span>
         </div>
-        <div class="calc-formula-line">TBKT = (Σ KTTX×1 + Σ KTĐK×2) / (SL KTTX + 2×SL KTĐK) &nbsp;|&nbsp; TKM = (TBKT×2 + Thi×3) / 5</div>
+        <div class="calc-formula-line">TBKT = (Σ KTTX×1 + Σ KTĐK×2) / (SL KTTX + 2×SL KTĐK)<br/>TKM &nbsp;= (TBKT × 40% + Thi × 60%)</div>
+        ${subjExampleHtml}
         <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">
-          <b>KTTX</b> hệ số 1, <b>KTĐK</b> hệ số 2, <b>Thi</b> chiếm 60% TKM (làm tròn 1 chữ số; ĐẠT khi TKM ≥ 5.0).
+          <b>KTTX</b> hệ số 1, <b>KTĐK</b> hệ số 2, <b>TKM = (TBKT × 40% + Thi × 60%)</b> (làm tròn 1 chữ số; ĐẠT khi TKM ≥ 5.0).
           Xếp loại: <b>Xuất sắc</b> ≥ 9.0 · <b>Giỏi</b> 8.0–8.99 · <b>Khá</b> 7.0–7.99 · <b>Trung bình</b> 5.0–6.99 · <b>Yếu</b> &lt; 5.0.
         </div>
       </div>
@@ -923,9 +946,9 @@
         </div>
         <div class="formula-box">
           <div class="formula-title">2. Điểm từng môn (KTTX, KTĐK, TBKT, TKM)</div>
-          <div class="formula-expr">TBKT = (Σ KTTX×1 + Σ KTĐK×2) / (SL KTTX + 2×SL KTĐK)<br/>TKM &nbsp;= (TBKT × 2 + Điểm thi × 3) / 5</div>
+          <div class="formula-expr">TBKT = (Σ KTTX×1 + Σ KTĐK×2) / (SL KTTX + 2×SL KTĐK)<br/>TKM &nbsp;= (TBKT × 40% + Thi × 60%)</div>
           <div class="formula-desc">
-            <b>KTTX</b> hệ số 1, <b>KTĐK</b> hệ số 2. Khi đã thi (L1/L2/L3), <b>TKM = 40% TBKT + 60% Thi</b> (làm tròn 1 chữ số; lấy TKM cao nhất nếu thi nhiều lần). <b>ĐẠT</b> khi <b>TKM ≥ 5.0</b>.
+            <b>KTTX</b> hệ số 1, <b>KTĐK</b> hệ số 2. Khi đã thi (L1/L2/L3), <b>TKM = (TBKT × 40% + Thi × 60%)</b> (làm tròn 1 chữ số; lấy TKM cao nhất nếu thi nhiều lần). <b>ĐẠT</b> khi <b>TKM ≥ 5.0</b>.
           </div>
         </div>
         <div class="formula-box">
